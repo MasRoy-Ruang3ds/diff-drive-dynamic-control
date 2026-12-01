@@ -1,5 +1,7 @@
 # Simulasi Kendali Pelacakan Lintasan Robot Differential-Drive
 
+**Live Demo (Streamlit):** https://robotika-diff-drive.streamlit.app/
+
 Simulasi ini memodelkan kendali pelacakan lintasan robot *differential-drive* berbasis model dinamik dengan input tegangan motor DC (12V). Struktur kendali menggunakan arsitektur bertingkat (*cascade control*):
 1. **Kontroler Kinematik (Kanayama):** Menghitung referensi kecepatan roda berdasarkan *error* posisi dan orientasi.
 2. **Kontroler PI Kecepatan Roda:** Menghitung tegangan motor DC (dengan *anti-windup* dan saturasi +-12V).
