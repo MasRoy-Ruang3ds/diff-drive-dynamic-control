@@ -35,7 +35,7 @@ class ControlParams:
 
 @dataclass
 class SimConfig:
-    trajectory_type: Literal["straight", "circle"] = "straight"
+    trajectory_type: Literal["straight", "circle", "sinusoid", "figure8"] = "straight"
     duration: float = 10.0
     dt: float = 0.005
 
@@ -67,13 +67,38 @@ def get_reference(t: float, cfg: SimConfig) -> Tuple[float, float, float, float,
         y_r = 0.0
         theta_r = 0.0
         omega_r = 0.0
-    else:  # circle
+    elif cfg.trajectory_type == "circle":
         R_c = max(cfg.circle_radius, 0.1)
         omega_r = v_r / R_c
         # Mulai dari (0, 0) menghadap sumbu +X, pusat lingkaran di (0, R_c)
         x_r = R_c * np.sin(omega_r * t)
         y_r = R_c * (1.0 - np.cos(omega_r * t))
         theta_r = wrap_to_pi(omega_r * t)
+    elif cfg.trajectory_type == "sinusoid":
+        # Gelombang S: belok kiri dan kanan bergantian
+        A = 0.8
+        k = 0.8
+        vx = v_r
+        x_r = vx * t
+        y_r = A * np.sin(k * x_r)
+        dy_dx = A * k * np.cos(k * x_r)
+        d2y_dx2 = -A * (k**2) * np.sin(k * x_r)
+        theta_r = wrap_to_pi(np.arctan2(dy_dx, 1.0))
+        v_r = vx * np.sqrt(1.0 + dy_dx**2)
+        omega_r = vx * d2y_dx2 / (1.0 + dy_dx**2)
+    else:  # figure8 (Angka 8 / Lissajous)
+        R_c = max(cfg.circle_radius, 0.5)
+        w0 = v_r / R_c
+        x_r = R_c * np.sin(w0 * t)
+        y_r = R_c * np.sin(2.0 * w0 * t) * 0.5
+        dx = R_c * w0 * np.cos(w0 * t)
+        dy = R_c * w0 * np.cos(2.0 * w0 * t)
+        ddx = -R_c * (w0**2) * np.sin(w0 * t)
+        ddy = -2.0 * R_c * (w0**2) * np.sin(2.0 * w0 * t)
+        theta_r = wrap_to_pi(np.arctan2(dy, dx))
+        v_r = float(np.hypot(dx, dy))
+        denom = max(dx**2 + dy**2, 1e-6)
+        omega_r = float((dx * ddy - dy * ddx) / denom)
     return x_r, y_r, theta_r, v_r, omega_r
 
 

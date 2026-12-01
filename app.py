@@ -18,14 +18,23 @@ st.caption(
 
 # --- Sidebar ---
 st.sidebar.header("1. Skenario Lintasan")
-traj_label = st.sidebar.selectbox("Jenis Lintasan", ["Garis Lurus", "Lingkaran"])
-traj_type = "straight" if traj_label == "Garis Lurus" else "circle"
+traj_label = st.sidebar.selectbox(
+    "Jenis Lintasan",
+    ["Garis Lurus", "Lingkaran", "Gelombang S (Belok Kiri-Kanan)", "Angka 8 (Figure-8)"],
+)
+traj_map = {
+    "Garis Lurus": "straight",
+    "Lingkaran": "circle",
+    "Gelombang S (Belok Kiri-Kanan)": "sinusoid",
+    "Angka 8 (Figure-8)": "figure8",
+}
+traj_type = traj_map[traj_label]
 
 duration = st.sidebar.slider("Durasi Simulasi (s)", 5.0, 25.0, 10.0, 1.0)
 v_ref = st.sidebar.slider("Kecepatan Linier Referensi (m/s)", 0.2, 1.0, 0.5, 0.05)
 circle_radius = 1.5
-if traj_type == "circle":
-    circle_radius = st.sidebar.slider("Radius Lingkaran (m)", 0.5, 3.0, 1.5, 0.1)
+if traj_type in ("circle", "figure8"):
+    circle_radius = st.sidebar.slider("Radius / Skala Lintasan (m)", 0.5, 3.0, 1.5, 0.1)
 
 st.sidebar.header("2. Kondisi Awal Robot")
 x0 = st.sidebar.number_input("x0 (m)", value=0.0, step=0.1)
